@@ -3,7 +3,7 @@
 // Never commit credentials or evidence to GitHub.
 const ORIGIN = "https://celosmj-stack.github.io";
 const KEY = "snapshot:v1";
-const MAX_BYTES = 900000; // Cloudflare KV single-value limit is larger; cap deliberately.
+const MAX_BYTES = 8000000; // Cap below KV's single-value limit; enough for panel exports.
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
