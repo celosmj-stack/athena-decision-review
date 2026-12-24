@@ -2,3 +2,7 @@ name = "athena-evidence-bridge"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+
+[[kv_namespaces]]
+binding = "ATHENA_EVIDENCE_PRIVATE"
+id = "dfec428364954cbfbdcac187f1c46696"
