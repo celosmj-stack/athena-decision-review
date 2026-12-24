@@ -3,8 +3,10 @@ main = "v06-synthetic-worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# ISOLATED TEST WORKER ONLY. Never use the production KV namespace ID.
-# Create a separate KV namespace and add binding ATHENA_V06_SYNTHETIC_KV
-# in the Cloudflare dashboard (or add its new ID to this development config).
-# Configure distinct V06_READ_TOKEN and V06_WRITE_TOKEN as Worker secrets.
-# Without these, the Worker intentionally returns LOCKED (503).
+# Isolated synthetic-only namespace. Never bind ATHENA_EVIDENCE_PRIVATE.
+[[kv_namespaces]]
+binding = "ATHENA_V06_SYNTHETIC_KV"
+id = "d4b282c5d65c43428c3c0200a9d44bf2"
+
+# Configure distinct V06_READ_TOKEN and V06_WRITE_TOKEN as Worker secrets
+# through Cloudflare. Never commit token values or real ATHENA evidence.
