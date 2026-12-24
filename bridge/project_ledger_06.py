@@ -5,6 +5,7 @@ payload or upload it. No network, trading, startup writes, or production mutatio
 Only explicitly run this file after reviewing its destination.
 """
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,15 +16,20 @@ PANEL = set(("BTC-USD ETH-USD SOL-USD ENA-USD USELESS-USD VVV-USD "
              "NEAR-USD TAO-USD SKY-USD XLM-USD").split())
 
 def utc(epoch):
-    return datetime.fromtimestamp(float(epoch), timezone.utc).isoformat().replace("+00:00", "Z")
+    if type(epoch) not in (int, float) or not math.isfinite(epoch) or epoch < 0:
+        raise ValueError("Invalid source timestamp")
+    return datetime.fromtimestamp(epoch, timezone.utc).isoformat().replace("+00:00", "Z")
 
 def project_batch(batch):
     """Project verified Ledger batch; fail closed on missing/ambiguous evidence."""
     data = batch["data"]
     if data.get("kind") != "POLICY_PREVIEW" or data.get("format") != "athena-ledger-v1":
         raise ValueError("Unsupported Ledger capture")
-    if data.get("origin", {}).get("app_version") is None:
-        raise ValueError("Missing source version")
+    origin = data.get("origin")
+    if not isinstance(origin, dict) or any(not isinstance(origin.get(k), str) or not origin[k] for k in ("app_version", "hord_policy", "evidence_policy")):
+        raise ValueError("Missing source version or policy provenance")
+    if batch["as_of"] > batch["recorded_at"]:
+        raise ValueError("Ledger recorded before knowledge cutoff")
     if not isinstance(data.get("decisions"), dict) or not isinstance(data.get("grades"), dict):
         raise ValueError("Missing decision or grade envelope")
     if not set(("86400", "3600")).issubset(data["grades"]):
@@ -33,17 +39,19 @@ def project_batch(batch):
         pair = market.removeprefix("coinbase:spot:")
         if pair not in PANEL or market != "coinbase:spot:" + pair:
             continue
-        if decision.get("state") not in STATES or decision.get("execution_authority") is not False:
+        if not isinstance(decision, dict) or decision.get("state") not in STATES or decision.get("execution_authority") is not False:
             raise ValueError("Invalid HORD or execution authority")
         grades = {}
         for frame, label in (("86400", "daily"), ("3600", "hourly")):
             grade = data["grades"][frame].get(market)
-            if not isinstance(grade, dict) or grade.get("level") not in LEVELS:
+            if not isinstance(grade, dict) or grade.get("level") not in LEVELS or not isinstance(grade.get("direction"), str) or not grade["direction"]:
                 raise ValueError("Missing/invalid " + label + " grade")
             grades[label] = {
                 "level": grade["level"],
                 "direction": grade.get("direction"),
             }
+        if any(not isinstance(batch.get(k), str) or not batch[k] for k in ("batch_id", "scope_id", "origin_id")):
+            raise ValueError("Missing batch provenance")
         out.append({
             "market": pair,
             "state": decision["state"],
@@ -82,6 +90,7 @@ def export_ledger(path, limit=10):
         "schema": "athena-ledger-projection-0.6-candidate",
         "source": "ATHENA verified Ledger, read-only",
         "source_audit": "PASS",
+        "disclosure": "REVIEW_ONLY_NO_TRADING",
         "records": rows,
     }
     target = Path(path).expanduser()
