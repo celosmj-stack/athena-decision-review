@@ -14,7 +14,8 @@ async function get(token){const headers=token?{Authorization:'Bearer '+token}:{}
  assert.equal((await get()).status,403,'No token denied');
  assert.equal((await get(read)).status,404,'Correct dashed READ token authenticated; empty KV');
  assert.equal((await get(write)).status,403,'WRITE token cannot read');
- assert.equal((await get(read+' ')).status,403,'Extra trailing space rejected');
+ // Request/Headers normalizes trailing HTTP whitespace before Worker sees it.
+ assert.equal((await get(read+' ')).status,404,'Header-normalized whitespace leaves the valid credential');
  assert.equal((await get('read-'+('A1-b2-'.repeat(6)))).status,403,'Truncated token rejected');
  assert.equal((await get(read.replace('-','_'))).status,403,'Changed dash rejected');
  console.log('ATHENA v0.6 dashed-token authentication offline: PASS');
