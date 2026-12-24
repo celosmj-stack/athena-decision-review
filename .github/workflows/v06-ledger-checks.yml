@@ -48,5 +48,5 @@ jobs:
       - name: Verify dashed-token Bearer authentication offline
         run: node tests/test_v06_auth_dashed_tokens.cjs
 
-      - name: Verify temporary header-shape diagnostic privacy
+      - name: Verify temporary auth diagnostic was removed
         run: node tests/test_v06_auth_shape.cjs
