@@ -41,3 +41,6 @@ jobs:
 
       - name: Validate isolated synthetic Worker syntax
         run: node --check cloudflare/v06-synthetic-worker.js
+
+      - name: Test isolated synthetic Worker behavior
+        run: node tests/test_v06_synthetic_worker.cjs
