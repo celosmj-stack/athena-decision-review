@@ -47,5 +47,37 @@ class ProjectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             project_batch(fixture(level="L4"))
 
+
+    def test_missing_source_policy_rejected(self):
+        f = fixture()
+        del f["data"]["origin"]["hord_policy"]
+        with self.assertRaises(ValueError):
+            project_batch(f)
+
+    def test_future_cutoff_rejected(self):
+        f = fixture()
+        f["recorded_at"] = f["as_of"] - 1
+        with self.assertRaises(ValueError):
+            project_batch(f)
+
+    def test_nonfinite_timestamp_rejected(self):
+        f = fixture()
+        f["as_of"] = float("nan")
+        with self.assertRaises(ValueError):
+            project_batch(f)
+
+    def test_missing_direction_rejected(self):
+        f = fixture()
+        f["data"]["grades"]["3600"]["coinbase:spot:BTC-USD"].pop("direction")
+        with self.assertRaises(ValueError):
+            project_batch(f)
+
+    def test_no_raw_payload_leak(self):
+        f = fixture()
+        f["data"]["decisions"]["coinbase:spot:BTC-USD"]["private_note"] = "SECRET_TEST_MARKER"
+        row = project_batch(f)[0]
+        self.assertNotIn("SECRET_TEST_MARKER", repr(row))
+        self.assertEqual(row["kind"], "POLICY_PREVIEW")
+
 if __name__ == "__main__":
     unittest.main()
