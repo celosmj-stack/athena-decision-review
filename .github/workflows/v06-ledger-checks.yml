@@ -35,3 +35,6 @@ jobs:
           Path('/tmp/athena-v06-local-preview.js').write_text(js)
           PY
           node --check /tmp/athena-v06-local-preview.js
+
+      - name: Synthetic negative import and privacy checks
+        run: node tests/test_preview_negative_06.cjs
