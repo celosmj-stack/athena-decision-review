@@ -25,15 +25,6 @@ function valid(d){
 }
 export default {async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('Origin');
- // Temporary test-only header-shape diagnostic. No token values, hashes,
- // comparisons, secret metadata, storage access, or credential logging.
- if(url.pathname==='/v06-auth-shape'){
-  if(request.method!=='GET')return json({status:'DENIED'},405,origin);
-  const auth=request.headers.get('Authorization');
-  const bearer=typeof auth==='string'&&auth.startsWith('Bearer ');
-  const candidate=bearer?auth.slice(7):'';
-  return json({status:'DIAGNOSTIC_ONLY',authorization_present:auth!==null,bearer_prefix:bearer,candidate_length_valid:bearer&&candidate.length>=32&&candidate.length<=512});
- }
  if(url.pathname!=='/v06-synthetic')return json({status:'DENIED'},404,origin);
  if(request.method==='OPTIONS'){
   if(origin!==ORIGIN)return json({status:'DENIED'},403);
