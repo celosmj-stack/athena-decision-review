@@ -59,7 +59,8 @@ def main():
         ENDPOINT, data=raw, method="PUT",
         headers={"Authorization": "Bearer " + token,
                  "Content-Type": "application/json",
-                 "Accept": "application/json"})
+                 "Accept": "application/json",
+                 "User-Agent": "ATHENA-EvidenceBridge/0.2 (Pythonista; explicit-user-upload)"})
     del token
     try:
         with urllib.request.urlopen(request, timeout=25, context=ssl.create_default_context()) as response:
