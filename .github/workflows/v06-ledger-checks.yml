@@ -14,9 +14,9 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compile bridge modules
-        run: python -m py_compile bridge/project_ledger_06.py bridge/enrich_reviewed_records_06.py
+        run: python -m py_compile bridge/project_ledger_06.py bridge/enrich_reviewed_records_06.py bridge/project_research_audit_06.py
       - name: Run fixture regressions
-        run: python -m unittest discover -s tests -p 'test_ledger_projection_06.py' -v
+        run: python -m unittest discover -s tests -p 'test_*_06.py' -v
       - name: Validate website JavaScript syntax
         run: |
           python - <<'PY'
