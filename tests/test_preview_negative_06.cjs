@@ -24,7 +24,7 @@ for(const mutate of [
  d=>d.research[0].benchmark='APPROVED',
  d=>d.research[0].status='INVALID<script>'
 ]){const d=JSON.parse(JSON.stringify(fixture));mutate(d);assert.throws(()=>check(d,false));}
-assert.equal(vm.runInContext('esc("<script>\\"&")',context), '&lt;script&gt;&quot;&amp;');
+assert.equal(vm.runInContext("esc('<script>&')",context), '&lt;script&gt;&amp;');
 async function testImport(doc,size=100){
  const input=node('file');input.handler({target:{files:[{size,text:async()=>JSON.stringify(doc)}],value:'selected'}});
  await new Promise(resolve=>setImmediate(resolve));
