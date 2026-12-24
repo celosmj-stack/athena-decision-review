@@ -2,7 +2,7 @@
 Requires an existing JSON export from export_athena_036.py.
 Never paste credentials into source code or GitHub.
 """
-import getpass
+import console
 import json
 import ssl
 import urllib.error
@@ -43,7 +43,15 @@ def main():
     if input("Type UPLOAD to authorize one network request: ").strip() != "UPLOAD":
         print("Cancelled. No network request.")
         return
-    token = getpass.getpass("Cloudflare UPLOAD_TOKEN (hidden): ").strip()
+    try:
+        token = console.password_alert(
+            "ATHENA secure upload",
+            "Paste the NEW rotated UPLOAD_TOKEN. It will not be printed.",
+            "Continue"
+        ).strip()
+    except KeyboardInterrupt:
+        print("Cancelled. No network request.")
+        return
     if len(token) < 32:
         print("Cancelled: token too short.")
         return
