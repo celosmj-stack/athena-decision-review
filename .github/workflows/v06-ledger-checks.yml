@@ -26,3 +26,12 @@ jobs:
           Path('/tmp/athena-review.js').write_text(js)
           PY
           node --check /tmp/athena-review.js
+      - name: Validate local research/audit preview JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('research-audit-preview-06.html').read_text()
+          js=s.split('<script>',1)[1].split('</script>',1)[0]
+          Path('/tmp/athena-v06-local-preview.js').write_text(js)
+          PY
+          node --check /tmp/athena-v06-local-preview.js
