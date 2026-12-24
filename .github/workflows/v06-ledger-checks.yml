@@ -38,3 +38,6 @@ jobs:
 
       - name: Synthetic negative import and privacy checks
         run: node tests/test_preview_negative_06.cjs
+
+      - name: Validate isolated synthetic Worker syntax
+        run: node --check cloudflare/v06-synthetic-worker.js
