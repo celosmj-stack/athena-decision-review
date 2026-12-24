@@ -44,3 +44,6 @@ jobs:
 
       - name: Test isolated synthetic Worker behavior
         run: node tests/test_v06_synthetic_worker.cjs
+
+      - name: Verify dashed-token Bearer authentication offline
+        run: node tests/test_v06_auth_dashed_tokens.cjs
