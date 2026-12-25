@@ -7,7 +7,7 @@ def fixture():
             "source":"ATHENA verified Ledger, read-only",
             "source_audit":"PASS","disclosure":"REVIEW_ONLY_NO_TRADING",
             "records":[{"market":"SOL-USD","state":"O","hord":"Observation",
-                        "daily":{"level":"L0","direction":"BULLISH"},
+                        "daily":{"level":"L1","direction":"BULLISH"},
                         "hourly":{"level":"L0","direction":"UNDETERMINED"},
                         "stage":"OBSERVATION","execution_authority":False,
                         "kind":"POLICY_PREVIEW","as_of":"2026-12-20T10:00:00Z",
@@ -20,8 +20,9 @@ class MinimizerTests(unittest.TestCase):
     def test_minimizes_without_private_identifiers(self):
         source=fixture()
         result=minimize_projection(source)
-        self.assertEqual(result["records"][0]["daily"]["level"],"L0")
-        self.assertEqual(result["records"][0]["hourly"]["level"],"L0")\n        self.assertEqual(result["records"][0]["hourly"]["direction"],"UNDETERMINED")
+        self.assertEqual(result["records"][0]["daily"]["level"],"L1")
+        self.assertEqual(result["records"][0]["hourly"]["level"],"L0")
+        self.assertEqual(result["records"][0]["hourly"]["direction"],"UNDETERMINED")
         self.assertFalse(result["records"][0]["execution_authority"])
         import json
         output=json.dumps(result)
@@ -34,7 +35,8 @@ class MinimizerTests(unittest.TestCase):
             lambda x: x["records"][0].update(execution_authority=True),
             lambda x: x["records"][0].update(state="D",hord="Observation"),
             lambda x: x["records"][0].update(as_of="2026-12-21T00:00:00Z"),
-            lambda x: x["records"][0]["daily"].update(level="L4"),\n            lambda x: x["records"][0]["daily"].update(direction="UNKNOWN"),
+            lambda x: x["records"][0]["daily"].update(level="L4"),
+            lambda x: x["records"][0]["daily"].update(direction="UNKNOWN"),
             lambda x: x["records"][0].update(account_id="private"),
             lambda x: x.update(source_audit="FAIL"),
             lambda x: x.update(records=[*x["records"]]*101),
