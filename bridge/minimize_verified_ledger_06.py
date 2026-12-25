@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 SCHEMA = "athena-minimized-review-0.6-design"
 LEVELS = frozenset(("L0", "L1", "L2", "L3"))
 STATES = frozenset(("H", "O", "R", "D"))
-DIRECTIONS = frozenset(("BULLISH", "BEARISH", "NEUTRAL", "UNKNOWN", "CONFLICTED"))
+# Source: ATHENA release/v0.36.0 athena/evidence.py grade() emits UNDETERMINED for L0.\nDIRECTIONS = frozenset(("BULLISH", "BEARISH", "CONFLICTED", "UNDETERMINED"))
 MARKETS = frozenset(("BTC-USD ETH-USD SOL-USD ENA-USD USELESS-USD VVV-USD "
                      "WLD-USD ONDO-USD AERO-USD CGLD-USD ALGO-USD SUI-USD "
                      "NEAR-USD TAO-USD SKY-USD XLM-USD").split())
