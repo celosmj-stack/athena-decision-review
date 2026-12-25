@@ -1,0 +1,53 @@
+{
+  "schema": "athena-research-audit-0.6-candidate",
+  "source": "ATHENA native read-only research and audit",
+  "disclosure": "REVIEW_ONLY_NO_TRADING",
+  "research": [
+    {
+      "market": "SOL-USD",
+      "metric": "tvl",
+      "provider": "FABRICATED_PROVIDER",
+      "feed": "FABRICATED_FEED",
+      "status": "NOT_FETCHED",
+      "reason": "synthetic no reading",
+      "value": null,
+      "unit": null,
+      "known_at": null,
+      "usable": false,
+      "history": null,
+      "benchmark": "AWAITING_REVIEW"
+    },
+    {
+      "market": "SOL-USD",
+      "metric": "fees30",
+      "provider": "FABRICATED_PROVIDER",
+      "feed": "FABRICATED_FEED",
+      "status": "ACCESS_DENIED",
+      "reason": "synthetic denied",
+      "value": null,
+      "unit": null,
+      "known_at": null,
+      "usable": false,
+      "history": null,
+      "benchmark": "AWAITING_REVIEW"
+    }
+  ],
+  "audit": {
+    "as_of": "2026-12-24T12:00:00Z",
+    "status": "PASS_WITH_GAPS",
+    "mode": "full",
+    "sections": [
+      {
+        "name": "Synthetic research",
+        "status": "PASS_WITH_GAPS",
+        "defects": {},
+        "gaps": {
+          "MISSING": 2
+        },
+        "counts": {
+          "records": 2
+        }
+      }
+    ]
+  }
+}
