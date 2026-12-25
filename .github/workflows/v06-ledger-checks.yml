@@ -36,6 +36,9 @@ jobs:
           PY
           node --check /tmp/athena-v06-local-preview.js
 
+      - name: Validate sanitized research/audit browser import and negative cases
+        run: node tests/test_v06_research_browser.cjs
+
       - name: Synthetic negative import and privacy checks
         run: node tests/test_preview_negative_06.cjs
 
