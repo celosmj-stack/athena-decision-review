@@ -1,7 +1,7 @@
 name: ATHENA v0.6 Ledger projection checks
 on:
   push:
-    branches: [feature/v0.6-governance-audit]
+    branches: [feature/v0.6-governance-audit, feature/v0.7-privacy-ledger]
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,3 +53,6 @@ jobs:
 
       - name: Verify temporary auth diagnostic was removed
         run: node tests/test_v06_auth_shape.cjs
+
+      - name: v0.7 minimized Ledger privacy regression
+        run: node tests/test_v07_privacy_ledger.cjs
