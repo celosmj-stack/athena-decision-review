@@ -1,0 +1,12 @@
+name = "athena-v06-synthetic-preview"
+main = "v06-synthetic-worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Isolated synthetic-only namespace. Never bind ATHENA_EVIDENCE_PRIVATE.
+[[kv_namespaces]]
+binding = "ATHENA_V06_SYNTHETIC_KV"
+id = "d4b282c5d65c43428c3c0200a9d44bf2"
+
+# Configure distinct V06_READ_TOKEN and V06_WRITE_TOKEN as Worker secrets
+# through Cloudflare. Never commit token values or real ATHENA evidence.

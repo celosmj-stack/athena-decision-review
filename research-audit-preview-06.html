@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATHENA v0.6 | Local Research/Audit Review</title>
+<style>body{font:16px system-ui;max-width:900px;margin:auto;padding:20px;background:#101c2c;color:#f0f5ff}section{border:1px solid #536782;border-radius:10px;padding:16px;margin:16px 0}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #536782;text-align:left}p{line-height:1.5}input{max-width:100%}</style>
+<h1>ATHENA v0.6 · Local research/audit preview</h1>
+<p>Development only · Local JSON import · No network requests, persistence, uploads, or trading authority. Never select an unredacted private Ledger export.</p>
+<label>Choose redacted research/audit sidecar <input id="file" type="file" accept=".json,application/json"></label>
+<p id="status" role="status">NO DATA IMPORTED</p>
+<section><h2>Audit</h2><div id="audit">No evidence imported</div></section>
+<section><h2>Research status coverage</h2><div id="research">No evidence imported</div></section>
+<script>
+'use strict';
+const MAX=8000000, expected='athena-research-audit-0.6-candidate';
+const statuses=new Set(['PASS','PASS_WITH_GAPS','FAIL','UNKNOWN','UNAVAILABLE','ACCESS_DENIED','PARTIAL','NOT_CONFIGURED','AWAITING_REVIEW','INSUFFICIENT_HISTORY','DENIED','OK']);
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function integerSummary(o){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Invalid count summary');let total=0;for(const [key,value] of Object.entries(o)){if(!/^[a-zA-Z0-9_ -]{1,80}$/.test(key)||!Number.isSafeInteger(value)||value<0)throw Error('Invalid count');total+=value;if(!Number.isSafeInteger(total))throw Error('Count overflow')}return total}
+function validate(d){
+ if(!d||Array.isArray(d)||d.schema!==expected||d.disclosure!=='REVIEW_ONLY_NO_TRADING'||!Array.isArray(d.research)||d.research.length>2000)throw Error('Invalid sidecar envelope');
+ if(!d.audit||d.audit.mode!=='full'||!statuses.has(d.audit.status)||!Array.isArray(d.audit.sections)||d.audit.sections.length>30)throw Error('Invalid audit');
+ const sections=d.audit.sections.map(s=>{if(!s||typeof s.name!=='string'||s.name.length>100||!statuses.has(s.status))throw Error('Invalid section');return {name:s.name,status:s.status,defects:integerSummary(s.defects||{}),gaps:integerSummary(s.gaps||{})}});
+ const counts=new Map();
+ for(const r of d.research){if(!r||r.market!=='SOL-USD'||typeof r.metric!=='string'||r.metric.length>100||typeof r.status!=='string'||r.status.length>80||!r.status.match(/^[A-Z_]+$/)||r.benchmark!=='AWAITING_REVIEW')throw Error('Invalid research record');counts.set(r.status,(counts.get(r.status)||0)+1)}
+ return {sections,counts,auditStatus:d.audit.status,rows:d.research.length};
+}
+function table(headers,rows){return '<div style="overflow:auto"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+el('file').addEventListener('change',async e=>{
+ el('status').textContent='VALIDATING LOCAL FILE';el('audit').textContent='No evidence imported';el('research').textContent='No evidence imported';
+ try{const f=e.target.files[0];if(!f)throw Error('No file');if(f.size>MAX)throw Error('File exceeds 8 MB');const doc=JSON.parse(await f.text());const a=validate(doc);
+ el('audit').innerHTML=table(['Section','Status','Defect count','Gap count'],a.sections.map(s=>[s.name,s.status,s.defects,s.gaps]));
+ el('research').innerHTML=table(['Source status','Records'],[...a.counts].sort((a,b)=>a[0].localeCompare(b[0])));
+ el('status').textContent='LOCAL PREVIEW · '+a.rows+' research rows · audit '+a.auditStatus+' · No upload or trading authority';
+ }catch(err){el('status').textContent='IMPORT REJECTED · '+err.message}finally{e.target.value=''}
+});
+</script></html>

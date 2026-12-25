@@ -1,0 +1,55 @@
+name: ATHENA v0.6 Ledger projection checks
+on:
+  push:
+    branches: [feature/v0.6-governance-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ledger-projection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile bridge modules
+        run: python -m py_compile bridge/project_ledger_06.py bridge/enrich_reviewed_records_06.py bridge/project_research_audit_06.py
+      - name: Run fixture regressions
+        run: python -m unittest discover -s tests -p 'test_*_06.py' -v
+      - name: Validate website JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('index.html').read_text()
+          js=s.split('<script>',1)[1].split('</script>',1)[0]
+          Path('/tmp/athena-review.js').write_text(js)
+          PY
+          node --check /tmp/athena-review.js
+      - name: Validate local research/audit preview JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('research-audit-preview-06.html').read_text()
+          js=s.split('<script>',1)[1].split('</script>',1)[0]
+          Path('/tmp/athena-v06-local-preview.js').write_text(js)
+          PY
+          node --check /tmp/athena-v06-local-preview.js
+
+      - name: Validate sanitized research/audit browser import and negative cases
+        run: node tests/test_v06_research_browser.cjs
+
+      - name: Synthetic negative import and privacy checks
+        run: node tests/test_preview_negative_06.cjs
+
+      - name: Validate isolated synthetic Worker syntax
+        run: node --check cloudflare/v06-synthetic-worker.js
+
+      - name: Test isolated synthetic Worker behavior
+        run: node tests/test_v06_synthetic_worker.cjs
+
+      - name: Verify dashed-token Bearer authentication offline
+        run: node tests/test_v06_auth_dashed_tokens.cjs
+
+      - name: Verify temporary auth diagnostic was removed
+        run: node tests/test_v06_auth_shape.cjs
