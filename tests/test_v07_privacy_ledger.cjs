@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+const js=html.split('<script>')[1].split('</script>')[0];
+const start=js.indexOf('function verifyLedgerProjection(doc)'),end=js.indexOf(' function readLedgerFile(file)',start);
+assert(start>=0&&end>start);
+const context={markets:['SOL-USD'],Date,Set,Object,Array,Number,Error};
+vm.createContext(context);vm.runInContext(js.slice(start,end),context);
+const row={market:'SOL-USD',state:'O',daily:{level:'L0',direction:'UNDETERMINED'},hourly:{level:'L2',direction:'BULLISH'},as_of:'2026-12-23T07:51:11Z',recorded_at:'2026-12-23T07:51:17Z',source_version:'0.36.0',hord_policy:'hord-0.12.0-provisional',evidence_policy:'evidence-0.11.0-provisional',execution_authority:false};
+const doc={schema:'athena-minimized-review-0.6-design',disclosure:'REVIEW_ONLY_NO_TRADING',source_audit:'PASS',execution_authority:false,records:[row]};
+const valid=x=>context.verifyLedgerProjection(x);
+assert.equal(valid(doc).length,1);
+const clone=x=>JSON.parse(JSON.stringify(x));
+function reject(change){const x=clone(doc);change(x);assert.throws(()=>valid(x))}
+reject(x=>x.records[0].batch_id='private');
+reject(x=>x.records[0].scope_id='private');
+reject(x=>x.records[0].origin_id='private');
+reject(x=>x.records[0].execution_authority=true);
+reject(x=>x.records[0].daily.level='L4');
+reject(x=>x.records[0].hourly.direction='UNKNOWN');
+reject(x=>x.records[0].recorded_at='2026-12-22T00:00:00Z');
+reject(x=>x.records[0].as_of='2026-13-23T07:51:11Z');
+reject(x=>x.records.push(clone(x.records[0])));
+reject(x=>x.extra='unexpected');
+assert(html.includes('Remote refresh disabled'));
+console.log('v0.7 minimized Ledger privacy negative tests PASS');
