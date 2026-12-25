@@ -14,7 +14,7 @@ class ResearchAuditTests(unittest.TestCase):
             project_research([item],1798000000)
 
     def test_private_reading_detail_not_exported(self):
-        item={"market":"coinbase:spot:SOL-USD","metric":"tvl","provider":"DefiLlama","feed":"a","status":"SUCCESS","reading":{"known_at":1797999999,"value":12,"detail":"SECRET_TEST_MARKER"},"usable":True}
+        item={"prior_dates":0,"need":30,"market":"coinbase:spot:SOL-USD","metric":"tvl","provider":"DefiLlama","feed":"a","status":"SUCCESS","reading":{"known_at":1797999999,"value":12,"detail":"SECRET_TEST_MARKER"},"usable":True}
         self.assertNotIn("SECRET_TEST_MARKER",repr(project_research([item],1798000000)))
 
     def test_audit_redacts_examples(self):
