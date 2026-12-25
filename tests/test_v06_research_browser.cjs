@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('research-audit-preview-06.html','utf8');
-const js=html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1];
+const js=html.split('<script>',2)[1]?.split('</script>',1)[0];
 assert.ok(js,'Expected inline preview script');
 const validator=js.split("el('file').addEventListener")[0];
 const ctx=vm.createContext({document:{getElementById:()=>({})}});
